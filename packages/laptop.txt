@@ -1,0 +1,4 @@
+# Laptop extras on top of base.txt. Add what the laptop needs (power, backlight...)
+# here as it comes up.
+brightnessctl
+power-profiles-daemon

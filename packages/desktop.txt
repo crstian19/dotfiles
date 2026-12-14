@@ -1,0 +1,81 @@
+# Desktop extras on top of base.txt: AMD GPU, gaming, emulation,
+# creative and 3D printing, hardware gadgets, local AI.
+
+# AMD CPU/GPU
+amd-ucode
+corectrl
+lact
+radeontop
+nvtop
+rocm-opencl-runtime
+clinfo
+vulkan-tools
+mangohud
+lib32-mangohud
+goverlay
+
+# Gaming
+cachyos-gaming-meta
+steam
+lutris
+heroic-games-launcher
+gamemode
+gamescope
+protonplus
+protonup-qt
+proton-cachyos-native
+protontricks-git
+bottles
+prismlauncher
+hydra-launcher-bin
+discord
+teamspeak3
+
+# Emulation
+retroarch
+retroarch-assets-xmb
+ryujinx-bin
+gearboy
+pkhex-bin
+flashgbx
+
+# Creative
+davinci-resolve
+darktable
+obs-studio
+inkscape
+blender
+kooha
+recordly-bin
+upscayl-bin
+ai.storyteller.filmcraft
+ai.storyteller.lightcraft
+
+# 3D printing
+orca-slicer-bin
+elegoo-slicer-bin
+solidcraft-bin
+lychee
+f3d
+stl-thumbnailer
+
+# Gadgets: Stream Deck, RGB, keyboards, Xbox pad
+streamcontroller-git
+openrgb
+i2c-tools
+via-bin
+vial-appimage
+qmk
+xone-dkms-git
+xone-dongle-firmware
+
+# Media
+spotify
+spotifast-bin
+stremio
+herakleo-bin
+aceplay-bin
+
+# Local AI
+ollama
+whisper.cpp

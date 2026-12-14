@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Enable the user timers this repo ships. Runs again when a unit file changes.
+# dev-clean.service: {{ include "dot_config/systemd/user/dev-clean.service" | sha256sum }}
+# dev-clean.timer: {{ include "dot_config/systemd/user/dev-clean.timer" | sha256sum }}
+# inode-guard.service: {{ include "dot_config/systemd/user/inode-guard.service" | sha256sum }}
+# inode-guard.timer: {{ include "dot_config/systemd/user/inode-guard.timer" | sha256sum }}
+set -euo pipefail
+command -v systemctl >/dev/null && systemctl --user show-environment >/dev/null 2>&1 || { echo "systemd --user not available, skipped"; exit 0; }
+systemctl --user daemon-reload
+systemctl --user enable --now dev-clean.timer inode-guard.timer

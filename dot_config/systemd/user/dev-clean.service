@@ -1,0 +1,8 @@
+[Unit]
+Description=Clean development caches that rebuild themselves
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=idle
+ExecStart=%h/.local/bin/dev-clean

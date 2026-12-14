@@ -1,0 +1,6 @@
+[Unit]
+Description=Warn when the root filesystem runs low on inodes
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/inode-guard

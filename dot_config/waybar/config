@@ -1,0 +1,265 @@
+{
+    "layer": "top", 
+    "position": "bottom",
+    "height": 30, 
+    "modules-left": ["disk","custom/RAM", "memory", "cpu", "temperature#cpu", "temperature#gpu", "temperature#nvme", "temperature#nvme2", "custom/paru"],
+    "modules-center": ["hyprland/workspaces"],
+    "modules-right": ["custom/media", "custom/airquality","custom/weather", "custom/ping", "custom/claudebar", "pulseaudio", "custom/vpn", "network", "clock", "tray" ],
+
+     "sway/workspaces": {
+         "disable-scroll": false,
+         "all-outputs": true,
+         "format": "{icon}",
+         "format-icons": {
+             "1: 1": "",
+             "2: 2": "",
+             "3: 3": "",
+             "4: 4": "",
+             "5: 5": "",
+             "urgent": "",
+             "default": ""
+         }
+     },
+
+    
+    "hyprland/workspaces": {
+        "disable-scroll": false,
+        "all-outputs": false,
+        "on-click": "activate",
+        "format": "{icon}",
+        "format-icons": {
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "4": "4",
+            "5": "5",
+            "urgent": "",
+            "default": ""
+        },
+        "persistent-workspaces": {
+            "DP-2": [1, 2, 3, 4, 5],
+            "HDMI-A-1": [1, 2, 3, 4, 5]
+        }
+    },
+
+    
+    "tray": {
+        "icon-size": 22,
+        "spacing": 5
+    },
+    "clock": {
+	"format": " {:%a %d %b %H:%M}",
+	"tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
+        "today-format": "<span color='#ff6699'><b><u>{}</u></b></span>",
+        "calendar-weeks-pos": "right",
+        "format-calendar": "<span color='#ecc6d9'><b>{}</b></span>",
+        "format-calendar-weeks": "<span color='#99ffdd'><b>W{:%V}</b></span>",
+        "format-calendar-weekdays": "<span color='#ffcc66'><b>{}</b></span>",
+        "interval": 10,
+        "on-scroll": {
+        "calendar": 1
+    }
+  },
+    "cpu": {
+        "interval": 1,
+        "format": "<span color=\"#ff8c00\"></span> {avg_frequency}GHz  {usage}%",
+        "on-click": "foot htop --sort-key PERCENT_CPU"
+    },
+    "memory": {
+        "format": " {used:0.1f}G/{total:0.1f}G {0}%"
+    },
+    
+    "network": {
+        "interval": 1,
+        "format-wifi": " {essid} {ipaddr}",
+        "format-ethernet": "{ipaddr}/{cidr} ",
+        "format-linked": "{ifname} (No IP) ",   
+        "format-disconnected": "Disconnected ⚠",
+        "family": "ipv4",
+        "tooltip-format-wifi": "  {ifname} @ {essid}\nIP: {ipaddr}\nStrength: {signalStrength}%\nFreq: {frequency}MHz\n {bandwidthUpBits}  {bandwidthDownBits}",
+        "tooltip-format-ethernet": " {ifname}\nIP: {ipaddr}\n {bandwidthUpBytes}  {bandwidthDownBytes}"
+    },
+
+     "disk": {
+       "interval": 30,
+       "format": " {free} {percentage_used}%",
+       "paths": ["/"]
+    },
+
+    "pulseaudio": {
+        "scroll-step": 5,
+        "format": "{format_source} {icon} {volume}%",
+        "format-bluetooth": "{format_source}  {icon} {volume}%",
+        "format-muted": "{format_source}   Muted",        
+        "format-source": "",
+        "format-source-muted": "",
+        "format-icons": {
+            "headphones": "",
+            "handsfree": "",
+            "headset": "",
+            "phone": "",
+            "portable": "",
+            "car": "",
+            "default": ["", ""]
+        },
+        "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+        "on-click-middle": "~/.config/waybar/scripts/audioswitch.sh",
+        "on-click-right": "pactl set-source-mute @DEFAULT_SOURCE@ toggle"        
+    },
+
+    "temperature#cpu": {
+	"hwmon-name": "k10temp",
+	"input-filename": "temp1_input",
+	"critical-threshold": 80,
+//	"input-filename": "temp3_input",
+        "format-critical": "CPU  {temperatureC}°C",
+	"format": "CPU  {temperatureC}°C"
+    },
+
+    "temperature#gpu": {
+	"hwmon-name": "amdgpu",
+	"input-filename": "temp1_input",
+        "critical-threshold": 80,
+     //   "input-filename": "temp2_input",
+        "format-critical": "GPU  {temperatureC}°C",
+	"format": "GPU  {temperatureC}°C"
+    },
+
+     "temperature#nvme": {
+        "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.0/nvme/nvme0",
+        "input-filename": "temp1_input",
+        "critical-threshold": 80,
+     // "input-filename": "temp1_input",
+        "format-critical": "SMSG  {temperatureC}°C",
+        "format": "SMSG  {temperatureC}°C"
+    },
+     "temperature#nvme2": {
+        "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.2/0000:03:04.0/0000:04:00.0/nvme/nvme1",
+        "input-filename": "temp1_input",
+     //	"input-filename": "temp1_input",
+        "critical-threshold": 80,
+	"format-critical": "RCKT  {temperatureC}°C",
+        "format": "RCKT  {temperatureC}°C"
+    },
+
+     "custom/paru": {
+        "format": " {}",
+        "interval": 3600,                     
+        "exec": "paru -Qu | wc -l",
+        "exec-if": "exit 0",
+        "on-click": "~/.config/waybar/scripts/on-click-pacman.sh",
+        "signal": 8
+    },
+
+    "custom/media": {
+        "format": "<span color=\"#1DB954\">{icon}</span> {0}",
+        "return-type": "json",
+        "max-length": 50,
+        "format-icons": {
+            "spotifast": "",
+            "default": "🎜"
+        },
+        "escape": true,
+        "on-click-middle": "playerctl -p spotifast play-pause",
+        "on-click": "playerctl -p spotifast previous",
+        "on-click-right": "playerctl -p spotifast next",
+         "exec": "$HOME/.config/waybar/scripts/mediaplayer.py --player spotifast 2> /dev/null"
+    },
+
+    "custom/ping": {
+        "format": "{}",
+        "max-length": 40,
+        "exec": "~/.config/waybar/scripts/info-pingrtt.sh",
+        "interval": 5,
+        "escape": true
+    },
+    "custom/airquality": {
+        "format": "{}",
+        "max-length": 40,
+        "exec": "~/.config/waybar/scripts/info-airqualityindex.sh",
+        "interval": 5,
+        "escape": true
+    },
+    "custom/weather": {
+        "format": "{}",
+        "tooltip": true,
+        "exec": "~/.config/waybar/scripts/waybar-wttr.py",
+        "interval": 3600,
+        "return-type": "json"
+    },
+    "custom/vpn": {
+        "return-type": "json",
+        "exec": "~/.config/waybar/scripts/vpn-status.py",
+        "format": "{}",
+        "interval": 10,
+        "tooltip": true,
+        "on-click": "~/.config/waybar/scripts/vpn-status.py --toggle",
+        "exec-on-event": false,
+        "signal": 9
+    },
+
+    "custom/claudebar": {
+      "return-type": "json",
+      "exec": "claudebar --tooltip-format 'Sesion: {session_pct}% ({session_reset}) {session_pace_pct}\\nSemanal: {weekly_pct}% ({weekly_reset}) {weekly_pace_pct}\\nSonnet: {sonnet_pct}% ({sonnet_reset}) {sonnet_pace_pct}\\nExtra: {extra_spent}/{extra_limit} ({extra_pct}%)'",
+      "format": "{text}",
+      "interval": 300,
+      "signal": 13,
+      "tooltip": true,
+      "on-click": "xdg-open https://claude.ai/settings/usage"
+    },
+     "custom/RAM": {
+        "exec": "~/.config/waybar/scripts/mem_graphical.py 1 2 on",
+        "format": " {0}",
+        "tooltip": true,
+        "return-type": "json",
+        "restart-interval": 10 
+    },
+
+
+       "custom/fan": {
+        "format": "{}  ",
+        "exec": "~/.config/waybar/scripts/fans.sh",
+        "escape": true,
+        "restart-interval": 10
+
+     },
+
+       "custom/mow": {
+        "format": "{}",
+        "exec": "~/.config/waybar/scripts/mow.sh",
+        "escape": true,
+        "restart-interval": 10
+
+     },
+
+
+       "custom/runcat": {
+        "format": " {} ",
+        "exec": "/usr/bin/polycat"    
+
+     },
+
+	"cava": {
+//        "cava_config": "~/.config/cava/config",
+        "framerate": 120,
+        "autosens": 1,
+        // "sensitivity": 100,
+        "bars": 14,
+        "lower_cutoff_freq": 50,
+        "higher_cutoff_freq": 10000,
+        "method": "pipewire",
+        "source": "auto",
+        "stereo": true,
+        "reverse": false,
+        "bar_delimiter": 0,
+        "monstercat": false,
+        "waves": true,
+        "noise_reduction": 0.77,
+        "input_delay": 2,
+        "format-icons" : ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█" ],
+        "actions": {
+                   "on-click-right": "mode"
+                   }
+    }
+     
+}

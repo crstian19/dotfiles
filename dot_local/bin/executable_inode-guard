@@ -1,0 +1,18 @@
+#!/bin/bash
+# Warn on the desktop when the root filesystem runs low on inodes (f2fs has a fixed count).
+set -u
+mkdir -p ~/.local/state/dev-clean
+limit=${INODE_GUARD_LIMIT:-85}
+use=$(df --output=ipcent / | tail -1 | tr -dc '0-9')
+free=$(df --output=iavail / | tail -1 | tr -d ' ')
+echo "$(date -Is) inodes ${use}% used, ${free} free" >> ~/.local/state/dev-clean/inode-guard.log
+if [ "$use" -ge "$limit" ]; then
+  notify-send -u critical -a "inode-guard" "Inodos al ${use}%" \
+    "Quedan ${free} libres en /. Ejecuta 'dev-clean' o borra worktrees y node_modules que no uses."
+fi
+# The devfs btrfs image (~/.local/bin/devfs) is sparse: if / runs out of space, writes inside it fail.
+space=$(df --output=pcent / | tail -1 | tr -dc '0-9')
+if [ "$space" -ge "${SPACE_GUARD_LIMIT:-95}" ]; then
+  notify-send -u critical -a "inode-guard" "Disco al ${space}%" \
+    "La imagen devfs crece sobre /; libera espacio antes de que fallen escrituras en ~/Dev."
+fi

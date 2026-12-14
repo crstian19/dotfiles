@@ -1,0 +1,127 @@
+#!/bin/bash
+# devfs: keep development trees on a btrfs image so they stop eating the fixed inode
+# pool of the f2fs root. The image is a sparse file (grows with use, shrinks via discard);
+# each directory is moved into it and bind-mounted back on its original path, so every
+# path (worktrees, ~/.claude/projects, herdr, editors) stays exactly the same.
+#
+#   devfs setup            create the image, add it to /etc/fstab and mount it (sudo)
+#   devfs move [rel...]    move dirs (relative to $HOME) into the image; default: all targets
+#   devfs status           inode/space usage and which targets are already moved
+set -euo pipefail
+
+IMG=${DEVFS_IMG:-/var/lib/devfs/devfs.img}
+MNT=${DEVFS_MNT:-/mnt/devfs}
+FSTAB=${DEVFS_FSTAB:-/etc/fstab}
+SUDO=${DEVFS_SUDO-sudo}
+NOMOUNT=${DEVFS_NOMOUNT:-0} # tests only: skip fstab mounts and mountpoint checks
+SIZE=${DEVFS_SIZE:-1T}      # virtual size; the file only takes what is written
+
+# Inode-heavy development trees, smallest first so a problem shows up early.
+TARGETS=(
+  .cache/typescript .cache/node-gyp .cache/ms-playwright .cache/uv .cache/go-build
+  .cache/golangci-lint .gradle sdk .pub-cache .npm .cargo go qmk_firmware Android
+  .local/share/pnpm .bun .local/share/uv .rustup Dev
+)
+
+die() { echo "devfs: $*" >&2; exit 1; }
+is_mounted() { [ "$NOMOUNT" = 1 ] && return 1; mountpoint -q "$1"; }
+
+cmd_setup() {
+  [ -e "$IMG" ] && die "$IMG already exists"
+  $SUDO install -d -m 711 "$(dirname "$IMG")" # 711: status can stat the image, not list the dir
+  $SUDO truncate -s "$SIZE" "$IMG"
+  # single metadata: dup on a file that lives on one SSD only doubles writes
+  $SUDO mkfs.btrfs -q -L devfs -m single -d single "$IMG"
+  $SUDO install -d "$MNT"
+  if ! grep -qF "$IMG " "$FSTAB"; then
+    echo "$IMG $MNT btrfs loop,noatime,compress=zstd:1,discard=async 0 0" | $SUDO tee -a "$FSTAB" >/dev/null
+  fi
+  $SUDO systemctl daemon-reload
+  $SUDO mount "$MNT"
+  $SUDO install -d -o "$(id -un)" -g "$(id -gn)" "$MNT/home"
+  echo "devfs: $IMG mounted on $MNT"
+}
+
+# Refuse to move a tree a running process lives in (cwd or executable).
+busy() {
+  local dir=$1 p link
+  for p in /proc/[0-9]*; do
+    # cwd, binary and every open file: rsync --remove-source-files would unlink what they hold
+    for link in "$p/cwd" "$p/exe" "$p"/fd/*; do
+      link=$(readlink "$link" 2>/dev/null) || continue
+      case "$link" in "$dir" | "$dir"/*)
+        echo "${p#/proc/} $(tr '\0' ' ' < "$p/cmdline" 2>/dev/null | cut -c1-100)"
+        break ;;
+      esac
+    done
+  done
+}
+
+move_one() {
+  local rel=${1%/} src dst users
+  src=$HOME/$rel
+  dst=$MNT/home/$rel
+  case "$rel" in "" | /* | *..*) die "bad target '$rel'" ;; esac
+  if is_mounted "$src"; then echo "= $rel already on devfs"; return; fi
+  [ -L "$src" ] && die "$src is a symlink, move it by hand"
+  users=$(busy "$src")
+  if [ -n "$users" ]; then
+    echo "! $rel skipped, in use by:" >&2
+    echo "$users" | sed 's/^/    /' >&2
+    return 2
+  fi
+  echo "> $rel"
+  mkdir -p "$src" "$dst"
+  # --remove-source-files deletes each file once copied: the extra space needed at any
+  # moment is about one file, not the whole tree. Hardlinks between different targets
+  # (pnpm store, uv cache) become copies; that costs space inside the image, not inodes.
+  rsync -aHAX --remove-source-files --info=progress2 "$src/" "$dst/"
+  find "$src" -mindepth 1 -depth -type d -empty -delete
+  [ -z "$(ls -A "$src")" ] || die "$src still has entries after the copy; nothing mounted"
+  [ "$NOMOUNT" = 1 ] && return
+  if ! grep -qF " $src none bind" "$FSTAB"; then
+    echo "$dst $src none bind,x-systemd.requires-mounts-for=$MNT 0 0" | $SUDO tee -a "$FSTAB" >/dev/null
+    $SUDO systemctl daemon-reload
+  fi
+  $SUDO mount "$src"
+}
+
+cmd_move() {
+  [ "$NOMOUNT" = 1 ] || is_mounted "$MNT" || die "$MNT is not mounted, run 'devfs setup' first"
+  [ -w "$MNT/home" ] || die "$MNT/home is not writable"
+  local t
+  if [ $# -eq 0 ]; then set -- "${TARGETS[@]}"; fi
+  local skipped=() rc
+  for t in "$@"; do # a missing cache dir is created and mounted empty
+    rc=0; move_one "$t" || rc=$?
+    [ "$rc" = 2 ] && skipped+=("$t")
+    [ "$rc" = 0 ] || [ "$rc" = 2 ] || exit "$rc"
+  done
+  echo "devfs: done. $(df --output=iavail / | tail -1 | tr -d ' ') inodes free on /"
+  if [ ${#skipped[@]} -gt 0 ]; then
+    echo "devfs: still to move (close what uses them, then rerun): devfs move ${skipped[*]}"
+    return 2
+  fi
+}
+
+cmd_status() {
+  df -i / | tail -1 | awk '{print "root inodes: " $5 " used, " $4 " free"}'
+  df -h / | tail -1 | awk '{print "root space:  " $5 " used, " $4 " free"}'
+  if is_mounted "$MNT"; then
+    df -h "$MNT" | tail -1 | awk '{print "devfs:       " $3 " used (" $4 " virtual free)"}'
+    echo "image file:  $(du -h "$IMG" 2>/dev/null | cut -f1 || echo '?') real on disk"
+  else
+    echo "devfs:       not mounted"
+  fi
+  local t
+  for t in "${TARGETS[@]}"; do
+    if is_mounted "$HOME/$t"; then echo "  [x] $t"; else echo "  [ ] $t"; fi
+  done
+}
+
+case "${1:-status}" in
+  setup) cmd_setup ;;
+  move) shift; cmd_move "$@" ;;
+  status) cmd_status ;;
+  *) die "usage: devfs setup | move [dir...] | status" ;;
+esac

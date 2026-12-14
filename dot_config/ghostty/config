@@ -1,0 +1,41 @@
+# Basada en la config de un amigo (port desde foot). Copia anterior en config.bak
+
+# ── Fuente ──
+# Él usa "Terminus (TTF)", pero no está instalada aquí: se mantiene FiraCode (con iconos Nerd)
+font-family = "FiraCode Nerd Font"
+font-style = Bold
+font-size = 12
+
+# ── Colores ──
+theme = Catppuccin Mocha
+background = 000000
+background-opacity = 0.9
+
+# ── Scrollback (foot: scrollback.lines=10000) ──
+scrollback-limit-lines = 10000
+
+# ── Cursor (foot: cursor.style=beam) ──
+cursor-style = bar
+
+# ── Selección → portapapeles primario: pegar con clic central (como foot) ──
+copy-on-select = primary
+
+# ── Notificación al terminar un comando si la ventana no tiene foco ──
+notify-on-command-finish = unfocused
+notify-on-command-finish-action = notify
+
+# ── Daemon: se queda residente para que `ghostty +new-window` abra al instante ──
+quit-after-last-window-closed = false
+
+# ── epoll en vez de io_uring (evita el core de CPU al 100%) ──
+async-backend = epoll
+
+# ── Sin popup de tamaño al redimensionar ──
+resize-overlay = never
+
+# ── Tuyo, de la config anterior ──
+# Con el daemon, abrir siempre en $HOME en vez de heredar la ruta del daemon
+window-inherit-working-directory = false
+working-directory = home
+# Ctrl+Backspace borra la palabra anterior
+keybind = ctrl+backspace=text:\x17

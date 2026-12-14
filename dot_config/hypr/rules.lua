@@ -1,0 +1,11 @@
+-- Equivalente a rules.conf (todo estaba comentado)
+-- hl.window_rule({
+--     name  = "float-utils",
+--     match = { class = "^(pavucontrol|nm-connection-editor|nwg-look|org.gnome.Calculator)$" },
+--     float = true,
+-- })
+-- hl.window_rule({
+--     name   = "center-utils",
+--     match  = { class = "^(pavucontrol|org.gnome.Calculator)$" },
+--     center = true,
+-- })

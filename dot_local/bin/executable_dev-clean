@@ -1,0 +1,19 @@
+#!/bin/bash
+# Weekly cleanup of development caches that rebuild themselves. Touches no project files:
+# node_modules, worktrees, venvs and the Go module cache are left alone on purpose.
+set -u
+export PATH="$HOME/.bun/bin:$HOME/go/bin:$PATH"
+log=~/.local/state/dev-clean/dev-clean.log
+mkdir -p "$(dirname "$log")"
+before=$(df --output=iavail / | tail -1 | tr -d ' ')
+run() { echo "+ $*" >> "$log"; "$@" >> "$log" 2>&1 || echo "  (failed: $?)" >> "$log"; }
+echo "== $(date -Is) start, ${before} inodes free" >> "$log"
+run go clean -cache
+command -v golangci-lint >/dev/null && run golangci-lint cache clean
+command -v uv >/dev/null && run uv cache prune
+command -v pnpm >/dev/null && run pnpm store prune
+[ -d ~/.bun/install/cache ] && run find ~/.bun/install/cache -mindepth 1 -delete
+[ -d ~/.npm/_npx ] && run find ~/.npm/_npx -mindepth 1 -delete
+command -v docker >/dev/null && docker info >/dev/null 2>&1 && run docker image prune -f
+after=$(df --output=iavail / | tail -1 | tr -d ' ')
+echo "== $(date -Is) done, ${after} inodes free (+$((after - before)))" >> "$log"

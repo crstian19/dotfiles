@@ -1,0 +1,28 @@
+#!/bin/bash
+# hass-call <domain> <service> <entity_id> [extra_json]
+# Llama a un servicio de Home Assistant via API REST.
+# Se usa desde los botones de StreamController para evitar el plugin de HA,
+# que segfaultea al cambiar de pagina (ver ComboRow.set_selected sobre modelo vacio).
+set -euo pipefail
+
+if [ $# -lt 3 ]; then
+    echo "uso: hass-call <domain> <service> <entity_id> [extra_json]" >&2
+    exit 2
+fi
+
+# shellcheck disable=SC1090
+source "$HOME/.config/hass/env"
+
+domain=$1; service=$2; entity=$3; extra=${4:-}
+
+if [ -n "$extra" ]; then
+    payload=$(printf '{"entity_id":"%s",%s}' "$entity" "${extra#\{}")
+else
+    payload=$(printf '{"entity_id":"%s"}' "$entity")
+fi
+
+curl -fsS -m 10 -X POST \
+    -H "Authorization: Bearer $HASS_TOKEN" \
+    -H "Content-Type: application/json" \
+    -d "$payload" \
+    "$HASS_SERVER/api/services/$domain/$service" >/dev/null

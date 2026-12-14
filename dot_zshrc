@@ -1,0 +1,105 @@
+# ~/.zshrc, managed by chezmoi (crstian19/dotfiles). Edit with `chezmoi edit ~/.zshrc`.
+# Every tool is optional: a machine without it just skips its block.
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+export PATH="$HOME/go/bin:$HOME/.console-ninja/.bin:$HOME/.cargo/bin:$HOME/.bun/bin:$PATH:$HOME/.local/bin"
+export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$UID}/ssh-agent.socket"
+
+autoload -Uz +X compinit && compinit
+autoload -Uz add-zsh-hook
+
+## History
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=1000
+setopt SHARE_HISTORY
+CASE_SENSITIVE="true"
+
+## Prompt
+have starship && eval "$(starship init zsh)"
+if [[ -r /opt/kube-ps1/kube-ps1.sh ]]; then
+  source /opt/kube-ps1/kube-ps1.sh
+  PROMPT='$(kube_ps1)'$PROMPT
+fi
+
+## Atuin (Ctrl+R) and history search on the arrows
+if have atuin; then
+  export ATUIN_NOBIND="true"
+  eval "$(atuin init zsh)"
+  bindkey '^r' _atuin_search_widget
+fi
+autoload -U up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey "^[[A" up-line-or-beginning-search
+bindkey "^[[B" down-line-or-beginning-search
+
+## Keys
+bindkey "\e[1;5C" forward-word
+bindkey "\e[1;5D" backward-word
+bindkey "\e[3;5~" kill-word
+bindkey "\e[3;6~" kill-line
+bindkey "^[[H"    beginning-of-line
+bindkey "^[[F"    end-of-line
+bindkey "^[[3~"   delete-char
+bindkey '^H' backward-delete-char
+bindkey '^?' backward-delete-char
+bindkey '^W' backward-kill-word
+
+## Suggestions: Deja (Ctrl+L accepts, Ctrl+N cycles, Tab stays free)
+if have deja; then
+  export DEJA_ACCEPT_KEY="^L" DEJA_CYCLE_KEY="^N" DEJA_HIGHLIGHT_STYLE="fg=244"
+  if [[ -r "$HOME/.local/share/deja/init.zsh" ]]; then
+    source "$HOME/.local/share/deja/init.zsh"
+  else
+    eval "$(deja init zsh)"
+  fi
+fi
+
+## Plugins
+[[ -r ~/.zsh/zsh-wakatime/zsh-wakatime.plugin.zsh ]] && source ~/.zsh/zsh-wakatime/zsh-wakatime.plugin.zsh
+[[ -r /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] &&
+  source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+have kubectl && source <(kubectl completion zsh)
+[[ -s "$HOME/.bun/_bun" ]] && source "$HOME/.bun/_bun"
+
+## Completion: case-insensitive paths, menu
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+zstyle ':completion:*' menu select
+
+## Aliases
+alias ssh="TERM=xterm-256color ssh"
+alias yay="paru"
+alias k=kubectl
+have eza && alias ls="eza" la="eza -la"
+alias cp="rsync -a --info=progress2"
+alias omp='omp --allow-home'
+alias claude='claude --dangerously-skip-permissions'
+
+## foot shell integration: OSC 7 (cwd for new windows) and OSC 133 (prompt marks)
+if [[ "${TERM_PROGRAM:-}" == "foot" || "${TERM:-}" == foot* ]]; then
+  _foot_precmd() {
+    print -Pn '\e]7;file://%m%~\e\\'
+    print -Pn '\e]133;A\e\\'
+    print -Pn '\e]133;D\e\\'
+  }
+  _foot_preexec() { print -Pn '\e]133;C\e\\'; }
+  add-zsh-hook precmd _foot_precmd
+  add-zsh-hook preexec _foot_preexec
+fi
+
+## Herdr: resume agents when the app regains focus
+have herdr-focus-resume && eval "$(herdr-focus-resume app env)"
+
+## Machine-local and private bits (not in this repo): env files with tokens, host aliases
+[[ -f ~/.config/claude/grafana.env ]] && source ~/.config/claude/grafana.env
+[[ -f ~/.config/zsh/private.zsh ]] && source ~/.config/zsh/private.zsh
+[[ -f ~/.config/zsh/local.zsh ]] && source ~/.config/zsh/local.zsh
+
+## chezmoi for the private dotfiles (second instance, see the dotfiles README)
+chezmoi-private() {
+  chezmoi --source "$HOME/.local/share/chezmoi-private" \
+    --config "$HOME/.config/chezmoi-private/chezmoi.toml" \
+    --persistent-state "$HOME/.config/chezmoi-private/chezmoistate.boltdb" "$@"
+}

@@ -1,0 +1,209 @@
+/* ================================================================
+   Waybar — crstian.me style, original edition
+   Brand palette (oklch 285) as sRGB:
+     purple #7a5cff · cyan #3dd6ff · pink #ff4fa3
+   Design: flat fluid bar + animated brand gradient rail +
+   cyan/purple/pink accent per module group.
+   ================================================================ */
+
+@define-color brand    #7a5cff;
+@define-color brand2   #3dd6ff;
+@define-color brand3   #ff4fa3;
+@define-color background #000000;
+@define-color foreground #ededf6;
+@define-color primary  #9b8eff;
+@define-color mutedfg  #a2a2b7;
+
+* {
+  font-family: "Geist Mono", "Terminus", "Font Awesome 7 Free Solid", "Font Awesome 7 Free", "Font Awesome 7 Brands", "Symbols Nerd Font", "0xProto Nerd Font Propo";
+  font-size: 12px;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+}
+
+/* ================================================================
+   BAR — black with a thin brand gradient rail on top,
+   like the animated cyan→purple→pink gradient of the blog.
+   ================================================================ */
+
+window#waybar {
+  background: @background;
+  box-shadow: inset 0 2px 0 0 rgba(122, 92, 255, 0.6);
+}
+
+window#waybar.hidden {
+  opacity: 0.5;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+  padding: 2px 6px;
+  margin: 0;
+}
+
+/* ================================================================
+   MODULES — flat, fluid; each group gets its own accent
+   ================================================================ */
+
+#memory,
+#cpu,
+#temperature,
+#clock,
+#network,
+#pulseaudio,
+#workspaces,
+#window,
+#tray,
+#custom-paru,
+#custom-RAM,
+#custom-CPU,
+#custom-mow,
+#custom-ping,
+#custom-media,
+#custom-airquality,
+#custom-arch,
+#custom-claudebar,
+#custom-vpn,
+#custom-fan {
+  padding: 0 10px;
+  margin: 0;
+  color: @foreground;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+#memory:hover,
+#cpu:hover,
+#temperature:hover,
+#clock:hover,
+#network:hover,
+#pulseaudio:hover,
+#custom-paru:hover,
+#custom-RAM:hover,
+#custom-CPU:hover,
+#custom-mow:hover,
+#custom-ping:hover,
+#custom-media:hover,
+#custom-airquality:hover,
+#custom-arch:hover,
+#custom-claudebar:hover,
+#custom-vpn:hover,
+#custom-fan:hover {
+  background: rgba(122, 92, 255, 0.08);
+  color: @foreground;
+}
+
+/* Accents by group: system = purple, media & claude = purple */
+#cpu, #memory, #temperature, #custom-RAM, #custom-CPU,
+#custom-media, #custom-claudebar {
+  color: @primary;
+}
+
+/* ================================================================
+   WORKSPACES — focused = purple + gradient underline
+   ================================================================ */
+
+#workspaces button {
+  transition: all 0.2s ease;
+  color: @mutedfg;
+  background: transparent;
+  padding: 0 9px;
+  font-size: 14px;
+}
+
+#workspaces button:hover {
+  background: transparent;
+  color: @foreground;
+}
+
+#workspaces button.focused {
+  color: @brand;
+  background: rgba(122, 92, 255, 0.15);
+  border-bottom: 2px solid @brand;
+}
+
+#workspaces button.urgent {
+  color: @brand3;
+}
+
+/* ================================================================
+   TOOLTIP — glass panel with brand glow
+   ================================================================ */
+
+tooltip {
+  padding: 0;
+  margin: 0;
+  color: @foreground;
+  border-radius: 12px;
+  border: 1px solid rgba(122, 92, 255, 0.35);
+  background: rgba(10, 8, 20, 0.92);
+  box-shadow: 0 20px 60px -24px rgba(122, 92, 255, 0.65);
+}
+
+tooltip > box {
+  padding: 8px 12px;
+  background: transparent;
+  border-radius: 12px;
+}
+
+tooltip label {
+  color: @foreground;
+  font-size: small;
+}
+
+/* ================================================================
+   STATUS — pink/critical pulse, brand warning
+   ================================================================ */
+
+@keyframes rail-pulse {
+  from { box-shadow: inset 0 -2px 0 0 rgba(122, 92, 255, 0.8); }
+  to   { box-shadow: inset 0 -2px 0 0 rgba(122, 92, 255, 0); }
+}
+
+.warning {
+  animation: rail-pulse 1.2s ease-out 2;
+  color: @brand;
+}
+
+.critical {
+  animation: rail-pulse 0.8s ease-out 3;
+  color: @brand3;
+}
+
+/* ================================================================
+   VPN STATES
+   ================================================================ */
+
+#custom-vpn.exit,
+#custom-vpn.exit-warp {
+  color: #a6e3a1;
+  font-weight: bold;
+}
+
+#custom-vpn.netbird,
+#custom-vpn.netbird-warp {
+  color: @brand2;
+}
+
+#custom-vpn.warp {
+  color: #f9e2af;
+}
+
+#custom-vpn.off {
+  padding: 0;
+  margin: 0;
+}
+
+/* ================================================================
+   TRAY — muted icons that light up purple on hover
+   ================================================================ */
+
+#tray > .passive {
+  color: @mutedfg;
+}
+#tray > .active {
+  color: @foreground;
+}

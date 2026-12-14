@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Install packages/base.txt + packages/{{ .hosttype }}.txt with paru. chezmoi runs this again
+# whenever one of those lists changes (hashes below). Skip with DOTFILES_SKIP_PACKAGES=1.
+# base.txt: {{ include "packages/base.txt" | sha256sum }}
+# {{ .hosttype }}.txt: {{ include (printf "packages/%s.txt" .hosttype) | sha256sum }}
+set -euo pipefail
+
+[ "${DOTFILES_SKIP_PACKAGES:-0}" = 1 ] && { echo "packages: skipped (DOTFILES_SKIP_PACKAGES=1)"; exit 0; }
+command -v pacman >/dev/null || { echo "packages: not an Arch system, skipped"; exit 0; }
+if ! command -v paru >/dev/null; then
+  # CachyOS ships paru in its repos; plain Arch builds it from the AUR.
+  if ! sudo pacman -S --needed --noconfirm paru; then
+    sudo pacman -S --needed --noconfirm base-devel git
+    tmp="$(mktemp -d)"
+    git clone --depth 1 https://aur.archlinux.org/paru-bin.git "$tmp/paru-bin"
+    (cd "$tmp/paru-bin" && makepkg -si --noconfirm)
+    rm -rf "$tmp"
+  fi
+fi
+
+mapfile -t pkgs < <(sed -e 's/#.*//' -e 's/[[:space:]]//g' <<'LIST' | awk NF
+{{ include "packages/base.txt" }}
+{{ include (printf "packages/%s.txt" .hosttype) }}
+LIST
+)
+
+mapfile -t missing < <(pacman -T "${pkgs[@]}" || true)
+if [ "${#missing[@]}" -eq 0 ]; then
+  echo "packages: all ${#pkgs[@]} installed"
+  exit 0
+fi
+echo "packages: installing ${#missing[@]} of ${#pkgs[@]}: ${missing[*]}"
+paru -S --needed "${missing[@]}"

@@ -1,0 +1,10 @@
+# Repo files, not dotfiles
+README.md
+LICENSE
+packages/
+tests/
+
+# Desktop-only bits
+{{- if ne .hosttype "desktop" }}
+.config/MangoHud
+{{- end }}

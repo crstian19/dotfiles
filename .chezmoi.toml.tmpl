@@ -1,0 +1,9 @@
+{{- /* Asked once on `chezmoi init`; answers live in ~/.config/chezmoi/chezmoi.toml. */ -}}
+{{- $hosttype := promptChoiceOnce . "hosttype" "Machine type (desktop installs the gaming/creative extras)" (list "desktop" "laptop") "desktop" -}}
+{{- $private := promptBoolOnce . "private" "Also apply private dotfiles from a private git repo (needs SSH access to it)" false -}}
+{{- $privateRepo := "" -}}
+{{- if $private -}}{{- $privateRepo = promptStringOnce . "privateRepo" "Private dotfiles repo URL (ssh://...)" -}}{{- end -}}
+[data]
+    hosttype = {{ $hosttype | quote }}
+    private = {{ $private }}
+    privateRepo = {{ $privateRepo | quote }}

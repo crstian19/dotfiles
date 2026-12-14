@@ -1,0 +1,24 @@
+{{- if .private -}}
+#!/usr/bin/env bash
+# Private dotfiles: clone or update ~/.local/share/chezmoi-private, then apply it with a second
+# chezmoi instance (own config and state, same home). Any failure here only warns: the public
+# dotfiles are already applied and must not depend on access to the private forge.
+# Edit them with `chezmoi-private edit|add <file>` (function in ~/.zshrc).
+set -uo pipefail
+src="$HOME/.local/share/chezmoi-private"
+url={{ .privateRepo | quote }}  # asked on `chezmoi init`, never stored in this repo
+warn() { echo "private dotfiles: $*, skipped" >&2; exit 0; }
+[ -n "$url" ] || warn "no repo URL (chezmoi init --prompt to set privateRepo)"
+
+if [ -d "$src/.git" ]; then
+  git -C "$src" pull -q --ff-only || echo "private dotfiles: pull failed, applying the local copy" >&2
+else
+  git clone -q "$url" "$src" || warn "cannot clone $url (is your SSH key added there?)"
+fi
+
+mkdir -p "$HOME/.config/chezmoi-private"
+chezmoi apply \
+  --source "$src" \
+  --config "$HOME/.config/chezmoi-private/chezmoi.toml" \
+  --persistent-state "$HOME/.config/chezmoi-private/chezmoistate.boltdb" || warn "apply failed"
+{{ end -}}

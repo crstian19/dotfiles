@@ -45,6 +45,19 @@ clones and applies the private half.
 | `run_after_20-private-dotfiles.sh.tmpl` | clones or updates the private half and applies it with a second chezmoi instance; never fails the apply |
 | `run_onchange_after_30-systemd-user.sh.tmpl` | enables the timers |
 
+## Machine differences
+
+One `main` branch for every machine; no per-machine branches or full per-machine copies. Put each
+difference in the smallest place that fits:
+
+| How much differs | Where |
+|---|---|
+| A few lines | `{{ if eq .hosttype "laptop" }}` in a `.tmpl` file (see `dot_config/hypr/monitors.lua.tmpl`) |
+| A whole file | `hosts/<hosttype>/<file>` (ignored by chezmoi) pulled in by a `.tmpl` with `{{ include (printf "hosts/%s/input.lua" .hosttype) }}` |
+| Only on one machine type | a `{{ if ne .hosttype "..." }}` block in `.chezmoiignore` |
+| Packages | `packages/<hosttype>.txt` |
+| One machine only, not worth the repo | `~/.config/zsh/local.zsh` and similar local files |
+
 ## Private half
 
 chezmoi wants one source of truth; this repo stays the main one and is public, so anything

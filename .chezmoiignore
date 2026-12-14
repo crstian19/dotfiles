@@ -3,6 +3,7 @@ README.md
 LICENSE
 packages/
 tests/
+hosts/
 
 # Desktop-only bits
 {{- if ne .hosttype "desktop" }}

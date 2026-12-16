@@ -47,7 +47,7 @@ check "desktop: waybar keeps its per-output workspaces" 'grep -q "\"DP-2\": \[1,
 check "desktop: Super+L keeps swaylock" 'grep -q "swaylock --screenshots" "$D/.config/hypr/binds.lua"'
 check "desktop: no laptop lock files" '[ ! -e "$D/.config/hypr/hyprlock" ] && [ ! -e "$D/.config/swayidle" ]'
 check "desktop: hyprlock.conf has no fingerprint block" '! grep -q "fingerprint {" "$D/.config/hypr/hyprlock.conf"'
-check "desktop: foot stays the terminal" 'grep -q "Return.*\"foot\"" "$D/.config/hypr/binds.lua" && grep -q "foot --server" "$D/.config/hypr/startup.lua" && grep -qx "font-size = 12" "$D/.config/ghostty/config"'
+check "desktop: ghostty is the terminal, foot server kept" 'grep -q "Return.*ghostty" "$D/.config/hypr/binds.lua" && grep -q "foot --server" "$D/.config/hypr/startup.lua" && grep -qx "font-size = 12" "$D/.config/ghostty/config"'
 check "desktop: waybar font size 12" 'grep -q "font-size: 12px" "$D/.config/waybar/style.css" && ! grep -q "font-size: 13px" "$D/.config/waybar/style.css"'
 check "desktop: foot font size 12" 'grep -qx "font=FiraCode Nerd Font:style=Bold:size=12" "$D/.config/foot/foot.ini"'
 

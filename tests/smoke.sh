@@ -47,6 +47,7 @@ check "desktop: waybar keeps its per-output workspaces" 'grep -q "\"DP-2\": \[1,
 check "desktop: Super+L keeps swaylock" 'grep -q "swaylock --screenshots" "$D/.config/hypr/binds.lua"'
 check "desktop: no laptop lock files" '[ ! -e "$D/.config/hypr/hyprlock" ] && [ ! -e "$D/.config/swayidle" ]'
 check "desktop: hyprlock.conf has no fingerprint block" '! grep -q "fingerprint {" "$D/.config/hypr/hyprlock.conf"'
+check "desktop: waybar font size 12" 'grep -q "font-size: 12px" "$D/.config/waybar/style.css" && ! grep -q "font-size: 13px" "$D/.config/waybar/style.css"'
 check "desktop: foot font size 12" 'grep -qx "font=FiraCode Nerd Font:style=Bold:size=12" "$D/.config/foot/foot.ini"'
 
 # --- laptop --------------------------------------------------------------------
@@ -60,7 +61,7 @@ check "laptop: no Spanish e-ID stack (desktop only)" '! grep -qx "autofirma-bin"
 check "laptop: laptop.lua installed" '[ -f "$D/.config/hypr/laptop.lua" ]'
 check "laptop: hyprland requires laptop" 'grep -qx "require(\"./laptop\")" "$D/.config/hypr/hyprland.lua"'
 check "laptop: backlight keys are not bound twice" '[ "$(cat "$D"/.config/hypr/{binds,laptop}.lua | grep -c "XF86MonBrightnessUp")" -eq 1 ]'
-check "laptop: built-in panel at scale 2" 'grep -qE "output = \"eDP-1\".*scale = 2" "$D/.config/hypr/monitors.lua"'
+check "laptop: built-in panel at scale 1.6" 'grep -qE "output = \"eDP-1\".*scale = 1\.6" "$D/.config/hypr/monitors.lua"'
 check "laptop: waybar shows the battery" 'grep -q "\"battery\", \"clock\"" "$D/.config/waybar/config" && grep -q "\"battery\": {" "$D/.config/waybar/config"'
 check "laptop: waybar workspaces on every output" 'grep -q "\"\*\": \[1, 2, 3, 4, 5\]" "$D/.config/waybar/config" && ! grep -q "\"DP-2\"" "$D/.config/waybar/config"'
 check "laptop: waybar drops desktop-only sensors" '! grep -qE "\"temperature#(gpu|nvme2)\"," "$D/.config/waybar/config"'
@@ -73,7 +74,8 @@ check "laptop: weather never looks up the location by IP" '! grep -rqiE "ipinfo|
 check "laptop: swayidle locks with hyprlock in the background" 'grep -q "hyprlock &" "$D/.config/swayidle/config" && ! grep -q swaylock "$D/.config/swayidle/config" && [ -x "$D/.config/swayidle/dpms.sh" ]'
 check "laptop: polkit agent starts with Hyprland" 'grep -q "hyprpolkitagent" "$D/.config/hypr/laptop.lua"'
 check "laptop: lock packages listed" 'grep -qx hyprlock <<<"$PKG" && grep -qx fprintd <<<"$PKG"'
-check "laptop: foot font size 10" 'grep -qx "font=FiraCode Nerd Font:style=Bold:size=10" "$D/.config/foot/foot.ini"'
+check "laptop: waybar font size 13" 'grep -q "font-size: 13px" "$D/.config/waybar/style.css"'
+check "laptop: foot font size 11" 'grep -qx "font=FiraCode Nerd Font:style=Bold:size=11" "$D/.config/foot/foot.ini"'
 check "waybar config is valid JSON on both machines" '
   for h in desktop laptop; do python3 -c "import json,re,sys; json.loads(re.sub(r\"(?m)^\\s*//.*$\",\"\",open(sys.argv[1]).read()))" "$T/$h-false/.config/waybar/config" || exit 1; done'
 

@@ -26,4 +26,6 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("swayosd-client --brightness lo
 -- Polkit agent: password dialogs for GUI apps, and fingerprint enrolment (fprintd-enroll) without sudo
 hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    -- The panel runs at scale 1.6: slightly larger text in GTK apps
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface text-scaling-factor 1.1")
 end)

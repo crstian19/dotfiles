@@ -10,8 +10,8 @@ hl.monitor({
 })
 {{- end }}
 {{- if eq .hosttype "laptop" }}
--- Built-in panel: 2880x1920@120, 13.5", scale 2
-hl.monitor({ output = "eDP-1", mode = "2880x1920@120", position = "0x0", scale = 2.0 })
+-- Built-in panel: 2880x1920@120, 13.5", scale 1.6 (1800x1200 logical, divides exactly)
+hl.monitor({ output = "eDP-1", mode = "2880x1920@120", position = "0x0", scale = 1.6 })
 {{- end }}
 
 -- Any screen without its own rule (a laptop panel, a projector): preferred mode, placed automatically.

@@ -11,7 +11,11 @@ end
 -- === APP LAUNCHERS ===
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("ghostty +new-window"))
 hl.bind(mainMod .. " + D",      hl.dsp.exec_cmd("nautilus -w"))
+{{- if eq .hosttype "laptop" }}
+hl.bind(mainMod .. " + space",  bar("launcher", "wofi -i"))
+{{- else }}
 hl.bind(mainMod .. " + space",  hl.dsp.exec_cmd("wofi -i"))
+{{- end }}
 {{- if eq .hosttype "laptop" }}
 hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))  -- fingerprint or password
 {{- else }}

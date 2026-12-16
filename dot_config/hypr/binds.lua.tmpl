@@ -2,7 +2,11 @@
 local mainMod = "SUPER"
 
 -- === APP LAUNCHERS ===
+{{- if eq .hosttype "laptop" }}
+hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("ghostty +new-window || ghostty"))
+{{- else }}
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("foot"))
+{{- end }}
 hl.bind(mainMod .. " + D",      hl.dsp.exec_cmd("nautilus -w"))
 hl.bind(mainMod .. " + space",  hl.dsp.exec_cmd("wofi -i"))
 {{- if eq .hosttype "laptop" }}

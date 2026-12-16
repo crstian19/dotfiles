@@ -13,7 +13,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("swayosd-server")
     hl.exec_cmd("nwg-drawer -r -nofs")
     hl.exec_cmd("swayidle -w")
+{{- if ne .hosttype "laptop" }}
     hl.exec_cmd("foot --server")
+{{- end }}
     hl.exec_cmd("crush server")
 
     -- Background and effects

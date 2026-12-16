@@ -47,6 +47,7 @@ check "desktop: waybar keeps its per-output workspaces" 'grep -q "\"DP-2\": \[1,
 check "desktop: Super+L keeps swaylock" 'grep -q "swaylock --screenshots" "$D/.config/hypr/binds.lua"'
 check "desktop: no laptop lock files" '[ ! -e "$D/.config/hypr/hyprlock" ] && [ ! -e "$D/.config/swayidle" ]'
 check "desktop: hyprlock.conf has no fingerprint block" '! grep -q "fingerprint {" "$D/.config/hypr/hyprlock.conf"'
+check "desktop: foot stays the terminal" 'grep -q "Return.*\"foot\"" "$D/.config/hypr/binds.lua" && grep -q "foot --server" "$D/.config/hypr/startup.lua" && grep -qx "font-size = 12" "$D/.config/ghostty/config"'
 check "desktop: waybar font size 12" 'grep -q "font-size: 12px" "$D/.config/waybar/style.css" && ! grep -q "font-size: 13px" "$D/.config/waybar/style.css"'
 check "desktop: foot font size 12" 'grep -qx "font=FiraCode Nerd Font:style=Bold:size=12" "$D/.config/foot/foot.ini"'
 
@@ -74,6 +75,7 @@ check "laptop: weather never looks up the location by IP" '! grep -rqiE "ipinfo|
 check "laptop: swayidle locks with hyprlock in the background" 'grep -q "hyprlock &" "$D/.config/swayidle/config" && ! grep -q swaylock "$D/.config/swayidle/config" && [ -x "$D/.config/swayidle/dpms.sh" ]'
 check "laptop: polkit agent starts with Hyprland" 'grep -q "hyprpolkitagent" "$D/.config/hypr/laptop.lua"'
 check "laptop: lock packages listed" 'grep -qx hyprlock <<<"$PKG" && grep -qx fprintd <<<"$PKG"'
+check "laptop: ghostty is the terminal" 'grep -q "Return.*ghostty" "$D/.config/hypr/binds.lua" && ! grep -q "\"foot" "$D/.config/hypr/binds.lua" "$D/.config/hypr/startup.lua" "$D/.config/waybar/config" && grep -qx "font-size = 11" "$D/.config/ghostty/config"'
 check "laptop: waybar font size 13" 'grep -q "font-size: 13px" "$D/.config/waybar/style.css"'
 check "laptop: foot font size 11" 'grep -qx "font=FiraCode Nerd Font:style=Bold:size=11" "$D/.config/foot/foot.ini"'
 check "waybar config is valid JSON on both machines" '

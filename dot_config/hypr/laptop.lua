@@ -28,4 +28,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     -- The panel runs at scale 1.6: slightly larger text in GTK apps
     hl.exec_cmd("gsettings set org.gnome.desktop.interface text-scaling-factor 1.1")
+    -- "Open terminal here" in Nautilus
+    hl.exec_cmd("gsettings set com.github.stunkymonkey.nautilus-open-any-terminal terminal ghostty")
 end)

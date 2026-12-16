@@ -14,7 +14,7 @@ export AWWW_TRANSITION_STEP=2
 INTERVAL=1800
 once="once"
 if [ "$1" == "$once" ]; then
-	find "$dir" -type f\
+	find "$dir" -maxdepth 1 -type f\
 	| while read -r img; do
 		if [ "$img" != "$dir" ];then
 			echo "$((RANDOM % 1000)):$img"
@@ -30,7 +30,7 @@ if [ "$1" == "$once" ]; then
 else
 
 	while true; do
-		find "$dir" -type f\
+		find "$dir" -maxdepth 1 -type f\
 			| while read -r img; do
 				if [ "$img" != "$dir" ];then
 					echo "$((RANDOM % 1000)):$img"

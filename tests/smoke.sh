@@ -93,6 +93,10 @@ apply_as desktop
 check "startup: every \$HOME/.config script it runs is shipped" '
   for f in $(grep -oE "\\\$HOME/\.config/[^\" ]+" "$D/.config/hypr/startup.lua" | sed "s#\\\$HOME/##"); do
     [ -x "$D/$f" ] || { echo "missing $f"; exit 1; }; done'
+check "wallpaper rotation skips subfolders like Old/" 'HOME="$T/wp" bash -c "mkdir -p ~/Pictures/Wallhaven/Old && touch ~/Pictures/Wallhaven/new.png ~/Pictures/Wallhaven/Old/old.png"
+  mkdir -p "$T/wpbin"; printf "#!/bin/sh\necho \"\$2\" >>\"$T/wp.log\"\n" >"$T/wpbin/awww"; chmod +x "$T/wpbin/awww"
+  for i in 1 2 3 4 5 6 7 8 9 10; do HOME="$T/wp" PATH="$T/wpbin:$PATH" bash "$D/.config/swww/swww-randomize.sh" once >/dev/null; done
+  grep -q "new.png" "$T/wp.log" && ! grep -q "/Old" "$T/wp.log"'
 check "startup: no bash script started through sh" '! grep -qE "exec_cmd\(\"sh \\\$HOME" "$D/.config/hypr/startup.lua"'
 check "startup: bar falls back to waybar without vibebar" 'grep -q "exec waybar" "$D/.config/hypr/startup.lua"'
 # Each program the configs launch must come from a package list (or be part of a listed package).

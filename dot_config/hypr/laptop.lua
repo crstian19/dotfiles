@@ -19,10 +19,6 @@ hl.config({
     },
 })
 
--- Backlight keys, with the swayosd OSD like the volume keys
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("swayosd-client --brightness raise"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("swayosd-client --brightness lower"), { locked = true, repeating = true })
-
 -- Polkit agent: password dialogs for GUI apps, and fingerprint enrolment (fprintd-enroll) without sudo
 hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")

@@ -6,84 +6,44 @@ zsh
 zsh-syntax-highlighting
 starship
 atuin
-deja-bin
-kube-ps1
 eza
 bat
 fd
 rsync
 jq
-yazi
-superfile
 btop
-htop
 duf
-dua-cli
-ncdu
 tmux
-neovim
-helix
 nano
 wget
-aria2
 unzip
 unrar
-glow
-chafa
-yt-dlp
-pwgen
 btrfs-progs
 
 # Git and forges
 git
-git-filter-repo
 github-cli
-glab
-gitleaks
 chezmoi
 
 # Development
 base-devel
 go
-golangci-lint
 uv
-python-pipx
 nodejs
 npm
-pnpm
-bun-bin
 docker
-docker-compose
-lazydocker
-dive
-biome
-ruff
-act
-cmake
-hugo
-hyperfine
 
 # Infra
 kubectl
-kubectl-cnpg
 helm
-helm-diff
 opentofu
-hcloud
-infisical-bin
-cloudflared-bin
 
 # Coding agents
 claude-code
 openai-codex
-gemini-cli
 crush
-opencode-bin
-herdr-bin
 herdr-core-bin
 herdr-app-bin
-graphify-bin
-ccusage
 
 # Desktop: Hyprland (and what the configs here call)
 hyprland
@@ -110,7 +70,6 @@ wl-clipboard
 nwg-displays
 nwg-look
 greetd
-greetd-tuigreet
 
 # waybar scripts
 playerctl
@@ -128,7 +87,6 @@ wireplumber
 pavucontrol
 network-manager-applet
 networkmanager-dmenu-git
-blueman
 bluez
 bluez-utils
 netbird-ui-bin
@@ -139,9 +97,7 @@ foot
 ghostty
 nautilus
 nautilus-open-any-terminal
-file-roller
 gnome-keyring
-seahorse
 ttf-jetbrains-mono-nerd
 ttf-firacode-nerd
 ttf-nerd-fonts-symbols-mono
@@ -152,17 +108,8 @@ otf-font-awesome
 
 # Apps
 firefox
-zen-browser-bin
-helium-browser-bin
 obsidian
-bitwarden
 telegram-desktop
-thunderbird
 zed
 visual-studio-code-bin
-localsend-bin
-syncthing
 mpv
-eog
-evince
-libreoffice-fresh

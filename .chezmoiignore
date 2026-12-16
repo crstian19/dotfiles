@@ -9,3 +9,8 @@ hosts/
 {{- if ne .hosttype "desktop" }}
 .config/MangoHud
 {{- end }}
+
+# Laptop-only bits
+{{- if ne .hosttype "laptop" }}
+.config/hypr/laptop.lua
+{{- end }}

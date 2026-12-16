@@ -79,3 +79,11 @@ aceplay-bin
 # Local AI
 ollama
 whisper.cpp
+
+# Spanish e-ID and signatures (DNIe, FNMT)
+autofirma-bin
+configuradorfnmt
+libpkcs11-dnie
+opensc
+ccid
+pcsc-tools

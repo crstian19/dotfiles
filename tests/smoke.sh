@@ -35,9 +35,16 @@ check "desktop: has the fallback monitor rule" 'grep -q "output = \"\"" "$D/.con
 check "desktop: MangoHud path comes from the template, not a literal" 'grep -qx "output_folder=$HOME" "$D/.config/MangoHud/MangoHud.conf" && grep -q "{{ .chezmoi.homeDir }}" "$SRC/dot_config/MangoHud/MangoHud.conf.tmpl"'
 check "desktop: package script installs the desktop list" 'grep -qx "steam" <<<"$PKG"'
 check "desktop: package script is valid bash" 'bash -n <<<"$PKG"'
+check "desktop: keeps the Spanish e-ID stack" 'grep -qx "autofirma-bin" <<<"$PKG" && grep -qx "pcsc-tools" <<<"$PKG"'
 check "desktop: waybar scripts are executable" '[ -x "$D/.config/waybar/scripts/fans.sh" ]'
 check "private off: no private apply script" '[ -z "$(tr -d "[:space:]" <<<"$PRIV")" ]'
 check "private off: no private external" '! grep -q "ssh://" <<<"$EXT"'
+check "desktop: no laptop.lua" '[ ! -e "$D/.config/hypr/laptop.lua" ]'
+check "desktop: hyprland does not require laptop" '! grep -q "require(\"./laptop\")" "$D/.config/hypr/hyprland.lua"'
+check "desktop: no eDP-1 rule" '! grep -q "eDP-1" "$D/.config/hypr/monitors.lua"'
+check "desktop: waybar has no battery" '! grep -q "\"battery\"" "$D/.config/waybar/config"'
+check "desktop: waybar keeps its per-output workspaces" 'grep -q "\"DP-2\": \[1, 2, 3, 4, 5\]" "$D/.config/waybar/config"'
+check "desktop: foot font size 12" 'grep -qx "font=FiraCode Nerd Font:style=Bold:size=12" "$D/.config/foot/foot.ini"'
 
 # --- laptop --------------------------------------------------------------------
 apply_as laptop
@@ -46,6 +53,17 @@ check "laptop: fallback monitor rule" 'grep -q "output = \"\"" "$D/.config/hypr/
 check "laptop: no MangoHud" '[ ! -e "$D/.config/MangoHud" ]'
 check "laptop: package script skips the desktop list" '! grep -qx "steam" <<<"$PKG" && grep -qx "brightnessctl" <<<"$PKG"'
 check "laptop: package script still has the base list" 'grep -qx "hyprland" <<<"$PKG"'
+check "laptop: no Spanish e-ID stack (desktop only)" '! grep -qx "autofirma-bin" <<<"$PKG"'
+check "laptop: laptop.lua installed" '[ -f "$D/.config/hypr/laptop.lua" ]'
+check "laptop: hyprland requires laptop" 'grep -qx "require(\"./laptop\")" "$D/.config/hypr/hyprland.lua"'
+check "laptop: backlight keys are not bound twice" '[ "$(cat "$D"/.config/hypr/{binds,laptop}.lua | grep -c "XF86MonBrightnessUp")" -eq 1 ]'
+check "laptop: built-in panel at scale 2" 'grep -qE "output = \"eDP-1\".*scale = 2" "$D/.config/hypr/monitors.lua"'
+check "laptop: waybar shows the battery" 'grep -q "\"battery\", \"clock\"" "$D/.config/waybar/config" && grep -q "\"battery\": {" "$D/.config/waybar/config"'
+check "laptop: waybar workspaces on every output" 'grep -q "\"\*\": \[1, 2, 3, 4, 5\]" "$D/.config/waybar/config" && ! grep -q "\"DP-2\"" "$D/.config/waybar/config"'
+check "laptop: waybar drops desktop-only sensors" '! grep -qE "\"temperature#(gpu|nvme2)\"," "$D/.config/waybar/config"'
+check "laptop: foot font size 10" 'grep -qx "font=FiraCode Nerd Font:style=Bold:size=10" "$D/.config/foot/foot.ini"'
+check "waybar config is valid JSON on both machines" '
+  for h in desktop laptop; do python3 -c "import json,re,sys; json.loads(re.sub(r\"(?m)^\\s*//.*$\",\"\",open(sys.argv[1]).read()))" "$T/$h-false/.config/waybar/config" || exit 1; done'
 
 # --- private on: cloned and applied by the run_after script, never fatal -------
 apply_as laptop true
@@ -89,6 +107,7 @@ check "README, packages and tests stay out of the home" '[ ! -e "$D/README.md" ]
 
 # --- this repo is public: nothing personal or secret ----------------------------
 check "zshrc parses" 'zsh -n "$SRC/dot_zshrc"'
+check "zshrc only points at ssh-agent when its socket exists" 'grep -q "\[\[ -S .*ssh-agent.socket\" \]\] && export SSH_AUTH_SOCK" "$SRC/dot_zshrc"'
 check "gitleaks finds nothing" 'gitleaks dir "$SRC" --no-banner --redact >/dev/null 2>&1'
 # Generic leaks. Words that would identify me (city, hosts, forge, ISP) live in a local
 # denylist from the private dotfiles, so the list itself is never published.

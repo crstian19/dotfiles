@@ -166,11 +166,3 @@ mpv
 eog
 evince
 libreoffice-fresh
-
-# Spanish e-ID and signatures (DNIe, FNMT)
-autofirma-bin
-configuradorfnmt
-libpkcs11-dnie
-opensc
-ccid
-pcsc-tools

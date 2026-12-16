@@ -1,0 +1,24 @@
+-- Laptop only (hosttype = laptop): touchpad and backlight keys.
+-- Required from hyprland.lua on laptops; chezmoi does not install it on the desktop.
+
+-- Touchpad: the global input section is tuned for a gaming mouse (flat, no acceleration).
+-- The device name comes from `hyprctl devices`.
+hl.device({
+    name           = "pixa3854:00-093a:1343-touchpad",
+    accel_profile  = "adaptive",
+    sensitivity    = 0.5,
+    natural_scroll = true,
+})
+hl.config({
+    input = {
+        touchpad = {
+            natural_scroll       = true,
+            tap_to_click         = true,
+            disable_while_typing = true,
+        },
+    },
+})
+
+-- Backlight keys, with the swayosd OSD like the volume keys
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("swayosd-client --brightness raise"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("swayosd-client --brightness lower"), { locked = true, repeating = true })

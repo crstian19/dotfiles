@@ -21,7 +21,11 @@ hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))  
 {{- else }}
 hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd("swaylock --screenshots --clock --indicator --effect-blur 7x5"))
 {{- end }}
+{{- if eq .hosttype "laptop" }}
+hl.bind(mainMod .. " + N",      bar("connections", "networkmanager_dmenu"))
+{{- else }}
 hl.bind(mainMod .. " + N",      hl.dsp.exec_cmd("networkmanager_dmenu"))
+{{- end }}
 hl.bind("Print",                hl.dsp.exec_cmd([[grim -g "$(slurp)" - | swappy -f -]]))
 {{- if eq .hosttype "laptop" }}
 hl.bind(mainMod .. " + Escape", bar("power-menu", "wlogout"))

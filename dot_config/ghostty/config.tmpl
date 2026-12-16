@@ -4,7 +4,7 @@
 # Él usa "Terminus (TTF)", pero no está instalada aquí: se mantiene FiraCode (con iconos Nerd)
 font-family = "FiraCode Nerd Font"
 font-style = Bold
-font-size = 12
+font-size = {{ if eq .hosttype "laptop" }}11{{ else }}12{{ end }}
 
 # ── Colores ──
 theme = Catppuccin Mocha

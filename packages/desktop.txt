@@ -79,3 +79,84 @@ aceplay-bin
 # Local AI
 ollama
 whisper.cpp
+
+# Spanish e-ID and signatures (DNIe, FNMT)
+autofirma-bin
+configuradorfnmt
+libpkcs11-dnie
+opensc
+ccid
+pcsc-tools
+
+# ---- Moved from base.txt: wanted on the desktop, not on the laptop ----
+
+# Shell and CLI
+deja-bin
+kube-ps1
+yazi
+superfile
+htop
+dua-cli
+ncdu
+neovim
+helix
+aria2
+glow
+chafa
+yt-dlp
+pwgen
+
+# Git and forges
+git-filter-repo
+glab
+gitleaks
+
+# Development
+golangci-lint
+python-pipx
+pnpm
+bun-bin
+docker-compose
+lazydocker
+dive
+biome
+ruff
+act
+cmake
+hugo
+hyperfine
+
+# Infra
+kubectl-cnpg
+helm-diff
+hcloud
+infisical-bin
+cloudflared-bin
+
+# Coding agents
+gemini-cli
+opencode-bin
+herdr-bin
+graphify-bin
+ccusage
+
+# Desktop: Hyprland (and what the configs here call)
+greetd-tuigreet
+
+# Desktop: audio, network, bluetooth
+blueman
+
+# Desktop: terminals, files, fonts, keyring
+file-roller
+seahorse
+
+# Apps
+zen-browser-bin
+helium-browser-bin
+bitwarden
+thunderbird
+localsend-bin
+syncthing
+eog
+evince
+libreoffice-fresh

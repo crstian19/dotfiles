@@ -8,12 +8,20 @@ hl.on("hyprland.start", function()
     -- Core components
     hl.exec_cmd("hyprpm reload -n")
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
+{{- if eq .hosttype "laptop" }}
+    -- vibebar when built, also as the notification server; else waybar and swaync
+    hl.exec_cmd([[sh -c '[ -x "$HOME/.local/bin/vibebar" ] && VIBEBAR_NOTIFICATIONS=1 exec "$HOME/.local/bin/vibebar"; exec waybar']])
+    hl.exec_cmd([[sh -c '[ -x "$HOME/.local/bin/vibebar" ] || exec swaync']])
+{{- else }}
     hl.exec_cmd([[sh -c '[ -x "$HOME/.local/bin/vibebar" ] && exec "$HOME/.local/bin/vibebar"; exec waybar']]) -- vibebar when built, else waybar
     hl.exec_cmd("swaync")
+{{- end }}
     hl.exec_cmd("swayosd-server")
     hl.exec_cmd("nwg-drawer -r -nofs")
     hl.exec_cmd("swayidle -w")
+{{- if ne .hosttype "laptop" }}
     hl.exec_cmd("foot --server")
+{{- end }}
     hl.exec_cmd("crush server")
 
     -- Background and effects

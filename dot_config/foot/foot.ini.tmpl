@@ -5,7 +5,7 @@
 # login-shell=no
 
 #font=Terminus:size=9
-font=FiraCode Nerd Font:style=Bold:size=12
+font=FiraCode Nerd Font:style=Bold:size={{ if eq .hosttype "laptop" }}11{{ else }}12{{ end }}
 # font=Hack Nerd Font:size=10
 # font=TerminessTTF Nerd Font:size=9
 #font=FiraCode Nerd Font:size=10, font=NotoEmoji Nerd Font:size=10

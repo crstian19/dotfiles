@@ -4,7 +4,9 @@
 have() { command -v "$1" >/dev/null 2>&1; }
 
 export PATH="$HOME/go/bin:$HOME/.console-ninja/.bin:$HOME/.cargo/bin:$HOME/.bun/bin:$PATH:$HOME/.local/bin"
-export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$UID}/ssh-agent.socket"
+# Use the systemd ssh-agent only when its socket is running; otherwise keep whatever the session set
+# (or none: ssh then reads the key files directly).
+[[ -S "${XDG_RUNTIME_DIR:-/run/user/$UID}/ssh-agent.socket" ]] && export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$UID}/ssh-agent.socket"
 
 autoload -Uz +X compinit && compinit
 autoload -Uz add-zsh-hook

@@ -2,3 +2,7 @@
 # here as it comes up.
 brightnessctl
 power-profiles-daemon
+
+# Lock screen with fingerprint unlock (hyprlock talks to fprintd)
+hyprlock
+fprintd

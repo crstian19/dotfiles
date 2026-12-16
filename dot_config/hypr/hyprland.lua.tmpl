@@ -10,3 +10,6 @@ require("./rules")
 require("./plugins")
 require("./binds")
 require("./startup")
+{{- if eq .hosttype "laptop" }}
+require("./laptop")
+{{- end }}

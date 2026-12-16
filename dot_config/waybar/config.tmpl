@@ -2,9 +2,9 @@
     "layer": "top", 
     "position": "bottom",
     "height": 30, 
-    "modules-left": ["disk","custom/RAM", "memory", "cpu", "temperature#cpu", "temperature#gpu", "temperature#nvme", "temperature#nvme2", "custom/paru"],
+    "modules-left": ["disk","custom/RAM", "memory", "cpu", "temperature#cpu", {{ if eq .hosttype "laptop" }}"temperature#nvme"{{ else }}"temperature#gpu", "temperature#nvme", "temperature#nvme2"{{ end }}, "custom/paru"],
     "modules-center": ["hyprland/workspaces"],
-    "modules-right": ["custom/media", "custom/airquality","custom/weather", "custom/ping", "custom/claudebar", "pulseaudio", "custom/vpn", "network", "clock", "tray" ],
+    "modules-right": ["custom/media", "custom/airquality","custom/weather", "custom/ping", "custom/claudebar", "pulseaudio", "custom/vpn", "network", {{ if eq .hosttype "laptop" }}"battery", {{ end }}"clock", "tray" ],
 
      "sway/workspaces": {
          "disable-scroll": false,
@@ -37,8 +37,12 @@
             "default": ""
         },
         "persistent-workspaces": {
+{{- if eq .hosttype "laptop" }}
+            "*": [1, 2, 3, 4, 5]
+{{- else }}
             "DP-2": [1, 2, 3, 4, 5],
             "HDMI-A-1": [1, 2, 3, 4, 5]
+{{- end }}
         }
     },
 
@@ -63,7 +67,7 @@
     "cpu": {
         "interval": 1,
         "format": "<span color=\"#ff8c00\"></span> {avg_frequency}GHz  {usage}%",
-        "on-click": "foot htop --sort-key PERCENT_CPU"
+        "on-click": "{{ if eq .hosttype "laptop" }}ghostty --quit-after-last-window-closed=true -e btop{{ else }}foot htop --sort-key PERCENT_CPU{{ end }}"
     },
     "memory": {
         "format": " {used:0.1f}G/{total:0.1f}G {0}%"
@@ -108,7 +112,7 @@
     },
 
     "temperature#cpu": {
-	"hwmon-name": "k10temp",
+	"hwmon-name": "{{ if eq .hosttype "laptop" }}coretemp{{ else }}k10temp{{ end }}",
 	"input-filename": "temp1_input",
 	"critical-threshold": 80,
 //	"input-filename": "temp3_input",
@@ -126,7 +130,7 @@
     },
 
      "temperature#nvme": {
-        "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.0/nvme/nvme0",
+        "hwmon-path-abs": "/sys/devices/pci0000:00/{{ if eq .hosttype "laptop" }}0000:00:06.0{{ else }}0000:00:01.1{{ end }}/0000:01:00.0/nvme/nvme0",
         "input-filename": "temp1_input",
         "critical-threshold": 80,
      // "input-filename": "temp1_input",
@@ -141,6 +145,17 @@
 	"format-critical": "RCKT  {temperatureC}°C",
         "format": "RCKT  {temperatureC}°C"
     },
+{{- if eq .hosttype "laptop" }}
+
+    "battery": {
+        "states": { "warning": 25, "critical": 12 },
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-plugged": "󰚥 {capacity}%",
+        "format-icons": ["󰁺","󰁼","󰁾","󰂀","󰁹"],
+        "tooltip-format": "{timeTo} · {power:.1f} W"
+    },
+{{- end }}
 
      "custom/paru": {
         "format": " {}",

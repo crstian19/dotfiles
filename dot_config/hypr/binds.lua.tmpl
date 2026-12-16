@@ -1,14 +1,37 @@
 -- Equivalente a binds.conf
 local mainMod = "SUPER"
+{{- if eq .hosttype "laptop" }}
+
+-- Asks vibebar to do it, or runs `otherwise` when the bar is not running
+local function bar(action, otherwise)
+    return hl.dsp.exec_cmd("gapplication action me.crstian.vibebar " .. action .. " 2>/dev/null || " .. otherwise)
+end
+{{- end }}
 
 -- === APP LAUNCHERS ===
-hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("foot"))
+hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("ghostty +new-window"))
 hl.bind(mainMod .. " + D",      hl.dsp.exec_cmd("nautilus -w"))
+{{- if eq .hosttype "laptop" }}
+hl.bind(mainMod .. " + space",  bar("launcher", "wofi -i"))
+{{- else }}
 hl.bind(mainMod .. " + space",  hl.dsp.exec_cmd("wofi -i"))
+{{- end }}
+{{- if eq .hosttype "laptop" }}
+hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))  -- fingerprint or password
+{{- else }}
 hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd("swaylock --screenshots --clock --indicator --effect-blur 7x5"))
+{{- end }}
+{{- if eq .hosttype "laptop" }}
+hl.bind(mainMod .. " + N",      bar("connections", "networkmanager_dmenu"))
+{{- else }}
 hl.bind(mainMod .. " + N",      hl.dsp.exec_cmd("networkmanager_dmenu"))
+{{- end }}
 hl.bind("Print",                hl.dsp.exec_cmd([[grim -g "$(slurp)" - | swappy -f -]]))
+{{- if eq .hosttype "laptop" }}
+hl.bind(mainMod .. " + Escape", bar("power-menu", "wlogout"))
+{{- else }}
 hl.bind("XF86Tools",            hl.dsp.exec_cmd("wlogout"))
+{{- end }}
 
 -- === WINDOW MANAGEMENT ===
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
@@ -37,10 +60,19 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- === MEDIA KEYS ===
+{{- if eq .hosttype "laptop" }}
+hl.bind("XF86AudioRaiseVolume", bar("volume-up",   "swayosd-client --output-volume raise"),       { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", bar("volume-down", "swayosd-client --output-volume lower"),       { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        bar("volume-mute", "swayosd-client --output-volume mute-toggle"), { locked = true })
+hl.bind("XF86AudioMicMute",     bar("mic-mute",    "swayosd-client --input-volume mute-toggle"),  { locked = true })
+hl.bind("XF86MonBrightnessUp",   bar("brightness-up",   "swayosd-client --brightness raise"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", bar("brightness-down", "swayosd-client --brightness lower"), { locked = true, repeating = true })
+{{- else }}
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("swayosd-client --output-volume raise"),      { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("swayosd-client --output-volume lower"),      { locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"),{ locked = true })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle"), { locked = true })
+{{- end }}
 hl.bind("XF86AudioPlay",        hl.dsp.exec_cmd("playerctl play-pause"),                      { locked = true })
 hl.bind("XF86Mail",             hl.dsp.exec_cmd("playerctl next"),                            { locked = true })
 hl.bind("XF86HomePage",         hl.dsp.exec_cmd("playerctl previous"),                        { locked = true })

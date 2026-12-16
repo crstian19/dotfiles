@@ -1,0 +1,8 @@
+# swayidle on the laptop (started by Hyprland as `swayidle -w`). hyprlock runs in the background
+# so swayidle keeps counting the next timeouts while the screen is locked.
+timeout 600  'pidof hyprlock || hyprlock &'
+timeout 900  '~/.config/swayidle/dpms.sh disable' resume '~/.config/swayidle/dpms.sh enable'
+timeout 1800 'systemctl suspend'
+before-sleep 'pidof hyprlock || { hyprlock --immediate-render & sleep 1; }'
+after-resume '~/.config/swayidle/dpms.sh enable'
+lock         'pidof hyprlock || hyprlock &'

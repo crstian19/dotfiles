@@ -5,7 +5,11 @@ local mainMod = "SUPER"
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("foot"))
 hl.bind(mainMod .. " + D",      hl.dsp.exec_cmd("nautilus -w"))
 hl.bind(mainMod .. " + space",  hl.dsp.exec_cmd("wofi -i"))
+{{- if eq .hosttype "laptop" }}
+hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))  -- fingerprint or password
+{{- else }}
 hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd("swaylock --screenshots --clock --indicator --effect-blur 7x5"))
+{{- end }}
 hl.bind(mainMod .. " + N",      hl.dsp.exec_cmd("networkmanager_dmenu"))
 hl.bind("Print",                hl.dsp.exec_cmd([[grim -g "$(slurp)" - | swappy -f -]]))
 hl.bind("XF86Tools",            hl.dsp.exec_cmd("wlogout"))

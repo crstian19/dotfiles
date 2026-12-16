@@ -1,4 +1,4 @@
--- Laptop only (hosttype = laptop): touchpad and backlight keys.
+-- Laptop only (hosttype = laptop): touchpad, backlight keys and the polkit agent.
 -- Required from hyprland.lua on laptops; chezmoi does not install it on the desktop.
 
 -- Touchpad: the global input section is tuned for a gaming mouse (flat, no acceleration).
@@ -22,3 +22,8 @@ hl.config({
 -- Backlight keys, with the swayosd OSD like the volume keys
 hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("swayosd-client --brightness raise"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("swayosd-client --brightness lower"), { locked = true, repeating = true })
+
+-- Polkit agent: password dialogs for GUI apps, and fingerprint enrolment (fprintd-enroll) without sudo
+hl.on("hyprland.start", function()
+    hl.exec_cmd("systemctl --user start hyprpolkitagent")
+end)

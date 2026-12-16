@@ -1,0 +1,327 @@
+{{ if eq .hosttype "laptop" -}}
+# hyprlock on the laptop: fingerprint or password, crstian.me palette.
+# Layout based on Hyprlock-Dots layout 16 (github.com/mahaveergurjar/Hyprlock-Dots).
+# The wallpaper is local, not in this repo: ~/.local/share/hyprlock/wall.jpg (falls back to a plain colour).
+
+$dir    = ~/.config/hypr/hyprlock
+$purple = rgb(7a5cff)
+$cyan   = rgb(3dd6ff)
+$pink   = rgb(ff4fa3)
+$fg     = rgb(ededf6)
+$muted  = rgb(a2a2b7)
+$card   = rgba(0a0814d9)
+$font   = FiraCode Nerd Font
+
+general {
+    hide_cursor = true
+    ignore_empty_input = true
+    fail_timeout = 2000
+}
+
+# The fingerprint goes through fprintd over D-Bus, alongside the password: no pam_fprintd needed.
+auth {
+    pam {
+        enabled = true
+    }
+    fingerprint {
+        enabled = true
+        ready_message = Touch the sensor or type your password
+        present_message = Reading fingerprint…
+        retry_delay = 250
+    }
+}
+
+animations {
+    enabled = true
+    animation = fadeIn, 1, 4, default
+}
+
+background {
+    monitor =
+    path = ~/.local/share/hyprlock/wall.jpg
+    color = rgb(2a1a66)
+    blur_passes = 0
+}
+
+# --- clock ---------------------------------------------------------------
+label {
+    monitor =
+    zindex = 5
+    text = cmd[update:1000] echo "$(date +%H)<span foreground='##7a5cff'>:</span>$(date +%M)"
+    color = $fg
+    font_size = 64
+    font_family = $font SemBd
+    shadow_passes = 2
+    position = 0, -60
+    halign = center
+    valign = top
+}
+label {
+    monitor =
+    zindex = 5
+    text = cmd[update:60000] LC_TIME=C date +"%A, %B %-d"
+    color = $muted
+    font_size = 16
+    font_family = $font
+    shadow_passes = 2
+    position = 0, -160
+    halign = center
+    valign = top
+}
+
+# --- fingerprint ring ----------------------------------------------------
+shape {
+    monitor =
+    size = 180, 180
+    color = $card
+    rounding = -1
+    border_size = 3
+    border_color = $purple $pink 45deg
+    position = 0, 40
+    halign = center
+    valign = center
+}
+label {
+    monitor =
+    zindex = 5
+    text = 󰈷
+    color = $cyan
+    font_size = 72
+    font_family = $font
+    position = 0, 40
+    halign = center
+    valign = center
+}
+label {
+    monitor =
+    zindex = 5
+    text = $FPRINTPROMPT
+    color = $fg
+    font_size = 12
+    font_family = $font
+    shadow_passes = 3
+    shadow_size = 4
+    shadow_color = rgba(0a0814ee)
+    position = 0, -80
+    halign = center
+    valign = center
+}
+
+# --- password ------------------------------------------------------------
+input-field {
+    monitor =
+    size = 260, 50
+    outline_thickness = 2
+    outer_color = $purple
+    inner_color = $card
+    font_color = $fg
+    check_color = $cyan
+    fail_color = $pink
+    fail_text = <i>$FAIL ($ATTEMPTS)</i>
+    capslock_color = rgb(f9e2af)
+    dots_size = 0.22
+    dots_spacing = 0.3
+    dots_center = true
+    fade_on_empty = false
+    placeholder_text = <i><span foreground="##a2a2b7">  Password</span></i>
+    rounding = 15
+    position = 0, -250
+    halign = center
+    valign = center
+}
+label {
+    monitor =
+    zindex = 5
+    text = cmd[update:60000] h=$(date +%H); if [ $h -lt 6 ]; then g="Good night"; elif [ $h -lt 13 ]; then g="Good morning"; elif [ $h -lt 19 ]; then g="Good afternoon"; else g="Good evening"; fi; echo "<i>$g, ${USER^}</i>"
+    color = $muted
+    font_size = 11
+    font_family = $font
+    shadow_passes = 2
+    position = 0, -300
+    halign = center
+    valign = center
+}
+
+# --- music card (top right) ----------------------------------------------
+shape {
+    monitor =
+    size = 330, 110
+    color = $card
+    rounding = 24
+    border_size = 1
+    border_color = rgba(7a5cff59)
+    position = -30, -30
+    halign = right
+    valign = top
+}
+label {
+    monitor =
+    zindex = 5
+    text = 󰎆
+    color = $purple
+    font_size = 30
+    font_family = $font
+    position = -295, -55
+    halign = right
+    valign = top
+}
+label {
+    monitor =
+    zindex = 5
+    text = cmd[update:2000] $dir/music.sh title
+    color = $fg
+    font_size = 13
+    font_family = $font SemBd
+    position = -110, -50
+    halign = right
+    valign = top
+}
+label {
+    monitor =
+    zindex = 5
+    text = cmd[update:2000] $dir/music.sh artist
+    color = $muted
+    font_size = 11
+    font_family = $font
+    position = -110, -78
+    halign = right
+    valign = top
+}
+label {
+    monitor =
+    zindex = 5
+    text = cmd[update:1000] $dir/music.sh status
+    onclick = playerctl play-pause
+    color = $cyan
+    font_size = 24
+    font_family = $font
+    position = -55, -58
+    halign = right
+    valign = top
+}
+
+# --- weather + battery cards ---------------------------------------------
+shape {
+    monitor =
+    size = 150, 80
+    color = $card
+    rounding = 20
+    border_size = 1
+    border_color = rgba(3dd6ff66)
+    position = -210, -160
+    halign = right
+    valign = top
+}
+label {
+    monitor =
+    zindex = 5
+    text = cmd[update:600000] $dir/weather.sh
+    color = $cyan
+    font_size = 13
+    font_family = $font SemBd
+    position = -230, -175
+    halign = right
+    valign = top
+}
+label {
+    monitor =
+    zindex = 5
+    text = cmd[update:600000] $dir/weather.sh city
+    color = $muted
+    font_size = 10
+    font_family = $font
+    position = -230, -205
+    halign = right
+    valign = top
+}
+shape {
+    monitor =
+    size = 150, 80
+    color = $purple
+    rounding = 20
+    position = -40, -160
+    halign = right
+    valign = top
+}
+label {
+    monitor =
+    zindex = 5
+    text = cmd[update:30000] $dir/battery.sh
+    color = $fg
+    font_size = 22
+    font_family = $font SemBd
+    position = -60, -180
+    halign = right
+    valign = top
+}
+{{ else -}}
+# BACKGROUND
+background {
+    monitor =
+    path = ~/.config/hypr/walls/1.png
+    # blur_passes = 0
+    # contrast = 1
+    # brightness = 1
+    # vibrancy = 0.2
+    # vibrancy_darkness = 0.2
+}
+
+# GENERAL
+general {
+    no_fade_in = false
+    no_fade_out = false
+    hide_cursor = true
+    grace = 0
+    disable_loading_bar = true
+    ignore_empty_input = true
+}
+
+# INPUT FIELD
+input-field {
+    monitor =
+    size = 250, 60
+    outline_thickness = 2
+    dots_size = 0.2 # Scale of input-field height, 0.2 - 0.8
+    dots_spacing = 0.35 # Scale of dots' absolute size, 0.0 - 1.0
+    dots_center = true
+    outer_color = rgba(0, 0, 0, 0)
+    inner_color = rgba(0, 0, 0, 0.2)
+    font_color = rgb(205, 214, 244)
+    fade_on_empty = false
+    rounding = -1
+    placeholder_text = <span foreground="##cdd6f4">Password</span>
+    hide_input = false
+    position = 0, -200
+    halign = center
+    valign = center
+    check_color = rgb(108, 112, 134)
+    fail_color = rgb(243, 139, 168) # if authentication failed, changes outer_color and fail message color
+    fail_text =  <b>$ATTEMPTS</b> # can be set to empty
+    fail_timeout = 2000 # milliseconds before fail_text and fail_color disappears
+    fail_transition = 300 # transition time in ms between normal outer_color and fail_color
+}
+
+# DATE
+label {
+  monitor =
+  text = cmd[update:1000] date +"%A, %B %d"
+  color = rgb(205, 214, 244)
+  font_size = 22
+  font_family = JetBrains Mono
+  position = 0, 300
+  halign = center
+  valign = center
+}
+
+# TIME
+label {
+  monitor = 
+  text = cmd[update:1000]  date +"%-I:%M"
+  color = rgb(205, 214, 244)
+  font_size = 95
+  font_family = JetBrains Mono Extrabold
+  position = 0, 200
+  halign = center
+  valign = center
+}
+{{ end -}}
